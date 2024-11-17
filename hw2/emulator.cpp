@@ -42,7 +42,7 @@ void print_regfile(uint32_t rf[32]) {
 		printf( "x%02d:0x%08x ", i, rf[i] );
 		if ( (i+1) % 8 == 0 ) printf( "\n" );
 	}
-}
+}	
 
 
 typedef enum {
@@ -50,6 +50,17 @@ typedef enum {
 
 	//instruction added
     //MUL,
+	BINV,         // binv rd, rs1, rs2
+    BINVI,        // binvi rd, rs1, imm
+    BSET,         // bset rd, rs1, rs2
+    BSETI,        // bseti rd, rs1, imm
+    SEXT_B,       // sext.b rd, rs
+    SEXT_H,       // sext.h rd, rs
+    SH1ADD,       // sh1add rd, rs1, rs2
+    SH2ADD,       // sh2add rd, rs1, rs2
+    SH3ADD,       // sh3add rd, rs1, rs2
+    XNOR,         // xnor rd, rs1, rs2
+    ZEXT_H,       // zext.h rd, rs
     //*****************
 
 	ADD,
@@ -94,7 +105,18 @@ typedef enum {
 
 instr_type parse_instr(char* tok) {
 	//instruction added
-    //if ( streq(tok , "mul")) return MUL;
+    // if ( streq(tok , "mul")) return MUL;
+    if (streq(tok, "binv")) return BINV;
+	if (streq(tok, "binvi")) return BINVI;
+	if (streq(tok, "bset")) return BSET;
+	if (streq(tok, "bseti")) return BSETI;
+	if (streq(tok, "sext.b")) return SEXT_B;
+	if (streq(tok, "sext.h")) return SEXT_H;
+	if (streq(tok, "sh1add")) return SH1ADD;
+	if (streq(tok, "sh2add")) return SH2ADD;
+	if (streq(tok, "sh3add")) return SH3ADD;
+	if (streq(tok, "xnor")) return XNOR;
+	if (streq(tok, "zext.h")) return ZEXT_H;
     //*****************
 
 	if ( streq(tok, "add") ) return ADD;
@@ -529,6 +551,34 @@ int parse_instr(int line, char* ftok, instr* imem, int memoff, label_loc* labels
 			// 	    i->a2.reg = parse_reg(o2 , line);
 			// 	    i->a3.reg = parse_reg(o3 , line);
 			//     return 1;
+  
+			case BINV:		// binv rd, rs1, rs2
+			case BSET:		// bset rd, rs1, rs2
+			case SH1ADD:	// sh1add rd, rs1, rs2
+			case SH2ADD:	// sh2add rd, rs1, rs2
+			case SH3ADD:	// sh3add rd, rs1, rs2
+			case XNOR:		// xnor rd, rs1, rs2
+				if (!o1 || !o2 || !o3 || o4) print_syntax_error(line, "Invalid format");
+				i->a1.reg = parse_reg(o1, line);
+				i->a2.reg = parse_reg(o2, line);
+				i->a3.reg = parse_reg(o3, line);
+				return 1;
+
+			case BINVI: 	// binvi rd, rs1, imm
+			case BSETI: 	// bseti rd, rs1, imm
+				if (!o1 || !o2 || !o3 || o4) print_syntax_error(line, "Invalid format");
+				i->a1.reg = parse_reg(o1, line);
+				i->a2.reg = parse_reg(o2, line);
+				i->a3.imm = parse_imm(o3, 5, line);
+				return 1;
+
+			case SEXT_B:	// sext.b rd, rs
+			case SEXT_H:	// sext.h rd, rs
+			case ZEXT_H:	// zext.h rd, rs
+				if (!o1 || !o2 || o3 || o4) print_syntax_error(line, "Invalid format");
+				i->a1.reg = parse_reg(o1, line);
+				i->a2.reg = parse_reg(o2, line);
+				return 1; 
 			//****************
 
 			case JAL:
@@ -766,6 +816,43 @@ void execute(uint8_t* mem, instr* imem, label_loc* labels, int label_count, bool
 
 			//instruction added
       		//case MUL: rf[i.a1.reg] = rf[i.a2.reg] * rf[i.a3.reg]; break;
+
+			// let index = X(rs2) & (XLEN - 1);
+			// X(rd) = X(rs1) ^ (1 << index)
+			case BINV: rf[i.a1.reg] = rf[i.a2.reg] ^ (1 << (rf[i.a3.reg]&0x1F)); break;
+
+			// let index = shamt & (XLEN - 1);
+			// X(rd) = X(rs1) ^ (1 << index)
+			case BINVI: rf[i.a1.reg] = rf[i.a2.reg] ^ (1 << (i.a3.imm&0x1F)); break;
+
+			// let index = X(rs2) & (XLEN - 1);
+			// X(rd) = X(rs1) | (1 << index)
+			case BSET: rf[i.a1.reg] = rf[i.a2.reg] | (1 << (rf[i.a3.reg]&0x1F)); break;
+			
+			// let index = shamt & (XLEN - 1);
+			// X(rd) = X(rs1) | (1 << index)
+			case BSETI: rf[i.a1.reg] = rf[i.a2.reg] | (1 << (i.a3.imm&0x1F)); break;
+			
+			// X(rd) = SignExtend(X(rs)[7:0]);
+			case SEXT_B: rf[i.a1.reg] = (int8_t)(rf[i.a2.reg] & 0xFF); break;
+			
+			// X(rd) = SignExtend(X(rs)[15:0]);
+			case SEXT_H: rf[i.a1.reg] = (int16_t)(rf[i.a2.reg] & 0xFFFF); break;
+			
+			// X(rd) = X(rs2) + (X(rs1) << 1);
+			case SH1ADD: rf[i.a1.reg] = (rf[i.a2.reg] << 1) + rf[i.a3.reg]; break;
+			
+			// X(rd) = X(rs2) + (X(rs1) << 2);
+			case SH2ADD: rf[i.a1.reg] = (rf[i.a2.reg] << 2) + rf[i.a3.reg]; break;
+			
+			// X(rd) = X(rs2) + (X(rs1) << 3);
+			case SH3ADD: rf[i.a1.reg] = (rf[i.a2.reg] << 3) + rf[i.a3.reg]; break;
+			
+			// X(rd) = ~(X(rs1) ^ X(rs2));
+			case XNOR: rf[i.a1.reg] = ~(rf[i.a2.reg] ^ rf[i.a3.reg]); break;
+			
+			// X(rd) = ZeroExtend(X(rs)[15:0]);
+			case ZEXT_H: rf[i.a1.reg] = rf[i.a2.reg] & 0xFFFF;  break;
       		//*****************
 
 			case ADD: rf[i.a1.reg] = rf[i.a2.reg] + rf[i.a3.reg]; break;
