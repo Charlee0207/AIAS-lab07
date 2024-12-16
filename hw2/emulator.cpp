@@ -50,17 +50,38 @@ typedef enum {
 
 	//instruction added
     //MUL,
-	BINV,         // binv rd, rs1, rs2
-    BINVI,        // binvi rd, rs1, imm
-    BSET,         // bset rd, rs1, rs2
-    BSETI,        // bseti rd, rs1, imm
-    SEXT_B,       // sext.b rd, rs
-    SEXT_H,       // sext.h rd, rs
-    SH1ADD,       // sh1add rd, rs1, rs2
-    SH2ADD,       // sh2add rd, rs1, rs2
-    SH3ADD,       // sh3add rd, rs1, rs2
-    XNOR,         // xnor rd, rs1, rs2
-    ZEXT_H,       // zext.h rd, rs
+	ANDN,		// andn rd, rs1, rs2	
+	CLMUL,		// clmul rd, rs1, rs2
+	CLMULH,		// clmulh rd, rs1, rs2	
+	CLMULR,		// clmulr rd, rs1, rs2
+	CLZ,		// clz rd, rs	
+	CPOP, 		// cpop rd, rs
+	CTZ, 		// ctz rd, rs
+	MAX,		// max rd, rs1, rs2
+	MAXU, 		// maxu rd, rs1, rs2	
+	MIN, 		// min rd, rs1, rs2
+	MINU,		// minu rd, rs1, rs2
+	ORC_B,		// orc.b rd, rs
+	ORN,		// orn rd, rs1, rs2
+	REV8,		// rev8 rd, rs
+	ROL, 		// rol rd, rs1, rs2
+	ROR, 		// ror rd, rs1, rs2
+	RORI, 		// rori rd, rs1, shamt
+	BCLR, 		// bclr rd, rs1, rs2
+	BCLRI, 		// bclri rd, rs1, imm
+	BEXT, 		// bext rd, rs1, rs2
+	BEXTI, 		// bexti rd, rs1, imm
+	BINV,       // binv rd, rs1, rs2
+    BINVI,      // binvi rd, rs1, imm
+    BSET,       // bset rd, rs1, rs2
+    BSETI,      // bseti rd, rs1, imm
+    SEXT_B,     // sext.b rd, rs
+    SEXT_H,     // sext.h rd, rs
+    SH1ADD,     // sh1add rd, rs1, rs2
+    SH2ADD,     // sh2add rd, rs1, rs2
+    SH3ADD,     // sh3add rd, rs1, rs2
+    XNOR,       // xnor rd, rs1, rs2
+    ZEXT_H,     // zext.h rd, rs
     //*****************
 
 	ADD,
@@ -105,7 +126,27 @@ typedef enum {
 
 instr_type parse_instr(char* tok) {
 	//instruction added
-    // if ( streq(tok , "mul")) return MUL;
+	if (streq(tok, "andn")) return ANDN;
+	if (streq(tok, "clmul")) return CLMUL;
+	if (streq(tok, "clmulh")) return CLMULH;
+	if (streq(tok, "clmulr")) return CLMULR;
+	if (streq(tok, "clz")) return CLZ;
+	if (streq(tok, "cpop")) return CPOP;
+	if (streq(tok, "ctz")) return CTZ;
+	if (streq(tok, "max")) return MAX;
+	if (streq(tok, "maxu")) return MAXU;
+	if (streq(tok, "min")) return MIN;
+	if (streq(tok, "minu")) return MINU;
+	if (streq(tok, "orc.b")) return ORC_B;
+	if (streq(tok, "orn")) return ORN;
+	if (streq(tok, "rev8")) return REV8;
+	if (streq(tok, "rol")) return ROL;
+	if (streq(tok, "ror")) return ROR; 
+	if (streq(tok, "rori")) return RORI;
+	if (streq(tok, "bclr")) return BCLR;
+	if (streq(tok, "bclri")) return BCLRI;
+	if (streq(tok, "bext")) return BEXT;
+	if (streq(tok, "bexti")) return BEXTI;
     if (streq(tok, "binv")) return BINV;
 	if (streq(tok, "binvi")) return BINVI;
 	if (streq(tok, "bset")) return BSET;
@@ -545,13 +586,19 @@ int parse_instr(int line, char* ftok, instr* imem, int memoff, label_loc* labels
 			case UNIMPL: return 1;
 
 			//instruction added
-			// case MUL:
-			//     if ( !o1 || !o2 || !o3 || o4 ) print_syntax_error( line,  "Invalid format" );
-			// 	    i->a1.reg = parse_reg(o1 , line);
-			// 	    i->a2.reg = parse_reg(o2 , line);
-			// 	    i->a3.reg = parse_reg(o3 , line);
-			//     return 1;
-  
+			case ANDN:		// andn rd, rs1, rs2	
+			case CLMUL:		// clmul rd, rs1, rs2
+			case CLMULH:	// clmulh rd, rs1, rs2	
+			case CLMULR:	// clmulr rd, rs1, rs2
+			case MAX:		// max rd, rs1, rs2
+			case MAXU: 		// maxu rd, rs1, rs2	
+			case MIN: 		// min rd, rs1, rs2
+			case MINU:		// minu rd, rs1, rs2
+			case ORN:		// orn rd, rs1, rs2
+			case ROL: 		// rol rd, rs1, rs2
+			case ROR: 		// ror rd, rs1, rs2
+			case BCLR: 		// bclr rd, rs1, rs2
+			case BEXT: 		// bext rd, rs1, rs2
 			case BINV:		// binv rd, rs1, rs2
 			case BSET:		// bset rd, rs1, rs2
 			case SH1ADD:	// sh1add rd, rs1, rs2
@@ -564,6 +611,9 @@ int parse_instr(int line, char* ftok, instr* imem, int memoff, label_loc* labels
 				i->a3.reg = parse_reg(o3, line);
 				return 1;
 
+			case RORI: 		// rori rd, rs1, shamt
+			case BCLRI: 	// bclri rd, rs1, imm
+			case BEXTI: 	// bexti rd, rs1, imm
 			case BINVI: 	// binvi rd, rs1, imm
 			case BSETI: 	// bseti rd, rs1, imm
 				if (!o1 || !o2 || !o3 || o4) print_syntax_error(line, "Invalid format");
@@ -572,6 +622,11 @@ int parse_instr(int line, char* ftok, instr* imem, int memoff, label_loc* labels
 				i->a3.imm = parse_imm(o3, 5, line);
 				return 1;
 
+			case CLZ:		// clz rd, rs	
+			case CPOP: 		// cpop rd, rs
+			case CTZ: 		// ctz rd, rs
+			case ORC_B:		// orc.b rd, rs
+			case REV8:		// rev8 rd, rs
 			case SEXT_B:	// sext.b rd, rs
 			case SEXT_H:	// sext.h rd, rs
 			case ZEXT_H:	// zext.h rd, rs
@@ -815,7 +870,154 @@ void execute(uint8_t* mem, instr* imem, label_loc* labels, int label_count, bool
 		switch (i.op) {
 
 			//instruction added
-      		//case MUL: rf[i.a1.reg] = rf[i.a2.reg] * rf[i.a3.reg]; break;
+
+			// X(rd) = X(rs1) & ~X(rs2)
+			case ANDN: rf[i.a1.reg] = rf[i.a2.reg] & ~rf[i.a3.reg]; break;
+
+			// foreach (i from 0 to xlen by 1) {
+			// output = if   ((rs2_val >> i) & 1)
+			// 			then output ^ (rs1_val << i);
+			// 			else output;
+			// }
+			// X[rd] = output
+			case CLMUL: 
+				for(int b=0; b<=32; b++){
+					if(rf[i.a3.reg]>>b & 1) 
+						 rf[i.a1.reg] ^= (rf[i.a2.reg]<<b);
+				}
+			break;
+
+			// foreach (i from 1 to xlen by 1) {
+			// output = if   ((rs2_val >> i) & 1)
+			// 		 	then output ^ (rs1_val >> (xlen - i));
+			// 		 	else output;
+			// }
+			// X[rd] = output
+			case CLMULH:
+				for(int b=1; b<=32; b++){
+					if(rf[i.a3.reg]>>b & 1) 
+						 rf[i.a1.reg] ^= (rf[i.a2.reg]>>(32-b));
+				}
+			break;
+
+			// foreach (i from 0 to (xlen - 1) by 1) {
+			// output = if   ((rs2_val >> i) & 1)
+			// 			then output ^ (rs1_val >> (xlen - i - 1));
+			// 			else output;
+			// }
+			// X[rd] = output
+			case CLMULR:
+				for(int b=0; b<=31; b++){
+					if(rf[i.a3.reg]>>b & 1) 
+						 rf[i.a1.reg] ^= (rf[i.a2.reg]>>(32-b-1));
+				}
+			break;
+
+			// function HighestSetBit x = {
+			// foreach (i from (xlen - 1) to 0 by 1 in dec)
+			// 		if [x[i]] == 0b1 then return(i) else ();
+			// 			return -1;
+			// }
+			// let rs = X(rs);
+			// X[rd] = (xlen - 1) - HighestSetBit(rs);
+			case CLZ:
+				for(int b=31; b>=0; b--){
+					if(rf[i.a2.reg]>>b & 1)
+						rf[i.a1.reg] = (32-1)-b;
+				}
+			break;
+
+			// foreach (i from 0 to (xlen - 1) in inc)
+			// 	if rs[i] == 0b1 then bitcount = bitcount + 1 else ();
+			// X[rd] = bitcount
+			case CPOP:
+				uint32_t bitcount = 0;
+				for(int b=0; b<=31; b++){
+					if(rf[i.a2.reg]>>b & 1)
+						bitcount++;
+				}
+				rf[i.a1.reg] = bitcount;
+			break;
+
+			// function LowestSetBit x = {
+			// foreach (i from 0 to (xlen - 1) by 1 in dec)
+			// 		if [x[i]] == 0b1 then return(i) else ();
+			// return xlen;
+			// }
+			// let rs = X(rs);
+			// X[rd] = LowestSetBit(rs);
+			case CTZ:
+				for(int b=0; b<=31; b++){
+					if(rf[i.a2.reg]>>b & 1){
+						rf[i.a1.reg] = b;
+						break;
+					}
+				}
+				rf[i.a1.reg] = 32;
+			break;
+
+			case MAX: rf[i.a1.reg] = (*(int32_t*)&rf[i.a2.reg]<*(int32_t*)&rf[i.a3.reg]) ? rf[i.a3.reg] : rf[i.a2.reg]; break;
+			case MAXU: rf[i.a1.reg] = (rf[i.a2.reg]<rf[i.a3.reg]) ? rf[i.a3.reg] : rf[i.a2.reg]; break;
+			case MIN: rf[i.a1.reg] = (*(int32_t*)&rf[i.a2.reg]>*(int32_t*)&rf[i.a3.reg]) ? rf[i.a3.reg] : rf[i.a2.reg]; break;
+			case MINU: rf[i.a1.reg] = (rf[i.a2.reg]>rf[i.a3.reg]) ? rf[i.a3.reg] : rf[i.a2.reg]; break;
+			
+			// foreach (i from 0 to xlen by 8) {
+			// output[(i + 7)..i] = if   input[(i - 7)..i] == 0
+			// 						then 0b00000000
+			// 						else 0b11111111;
+			// }
+			// X[rd] = output;
+			case ORC_B: 
+				uint32_t output = 0;
+				for(int b=0; b<32; b+=8){
+					uint8_t byte = (rf[i.a2.reg]>>b) & 0xFF;
+					if(byte!=0){
+						output |= (0xFF<<b);
+					}
+				}
+				rf[i.a1.reg] = output;
+			break;
+
+			// X(rd) = X(rs1) | ~X(rs2);
+			case ORN: rf[i.a1.reg] = rf[i.a2.reg] | ~rf[i.a3.reg];
+
+			// foreach (i from 0 to xlen by 8) {
+			// 		output[i..(i + 7)] = input[(j - 7)..j];
+			// 		j = j - 8;
+			// }
+			// X[rd] = output
+			case REV8: rf[i.a1.reg] = (rf[i.a2.reg] & 0xFF)<<24 | (rf[i.a2.reg]>>8 & 0xFF)<<16 | (rf[i.a2.reg]>>16 & 0xFF)<<8 | (rf[i.a2.reg]>>24 & 0xFF); break;
+			
+			// let shamt = 	if   xlen == 32
+			// 				then X(rs2)[4..0]
+			// 				else X(rs2)[5..0];
+			// X(rd) = (X(rs1) << shamt) | (X(rs2) >> (xlen - shamt));
+			case ROL: rf[i.a1.reg] = (rf[i.a2.reg]<<(rf[i.a3.reg]&0x1F)) | (rf[i.a3.reg]>>(32-rf[i.a3.reg]&0x1F)); break;
+			
+			// let shamt = 	if   xlen == 32
+			// 				then X(rs2)[4..0]
+			// 				else X(rs2)[5..0];
+			// X(rd) = (X(rs1) >> shamt) | (X(rs2) << (xlen - shamt));
+			case ROR: rf[i.a1.reg] = (rf[i.a2.reg]>>(rf[i.a3.reg]&0x1F)) | (rf[i.a3.reg]<<(32-rf[i.a3.reg]&0x1F)); break;
+			
+			// let shamt = if   xlen == 32
+			// 				then shamt[4..0]
+			// 				else shamt[5..0];
+			//  X(rd) = (X(rs1) >> shamt) | (X(rs2) << (xlen - shamt));
+			case RORI: rf[i.a1.reg] = (rf[i.a2.reg]>>(rf[i.a3.reg]&0x1F)) | (rf[i.a3.reg]<<(32-rf[i.a3.reg]&0x1F)); break;
+			
+			// let index = X(rs2) & (XLEN - 1);
+			// X(rd) = X(rs1) & ~(1 << index)
+			case BCLR: rf[i.a1.reg] = rf[i.a2.reg] & ~(1<<(rf[i.a3.reg]&0x1F)); break;
+			
+			// let index = shamt & (XLEN - 1);
+			// X(rd) = X(rs1) & ~(1 << index)
+			case BCLRI: rf[i.a1.reg] = rf[i.a2.reg] & ~(1<<(i.a3.imm&0x1F)); break;
+			
+			// let index = X(rs2) & (XLEN - 1);
+			// X(rd) = (X(rs1) >> index) & 1;
+			case BEXT: rf[i.a1.reg] = (rf[i.a2.reg] >> (rf[i.a3.reg]&0x1F)) & 1; break;
+			case BEXTI: rf[i.a1.reg] = (rf[i.a2.reg] >> (i.a3.imm&0x1F)) & 1; break;
 
 			// let index = X(rs2) & (XLEN - 1);
 			// X(rd) = X(rs1) ^ (1 << index)
