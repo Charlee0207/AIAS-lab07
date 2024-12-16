@@ -51,6 +51,7 @@ typedef enum {
 	//instruction added
     MUL,
 	MULHU,
+	MULHSU,
 	REM,
 	REMU,
     //*****************
@@ -99,6 +100,7 @@ instr_type parse_instr(char* tok) {
 	//instruction added
     if ( streq(tok , "mul")) return MUL;
     if ( streq(tok , "mulhu")) return MULHU;
+    if ( streq(tok , "mulhsu")) return MULHSU;
     if ( streq(tok , "rem")) return REM;
     if ( streq(tok , "remu")) return REMU;
     //*****************
@@ -541,6 +543,12 @@ int parse_instr(int line, char* ftok, instr* imem, int memoff, label_loc* labels
 				    i->a2.reg = parse_reg(o2 , line);
 				    i->a3.reg = parse_reg(o3 , line);
 			    return 1;
+			case MULHSU:
+			    if ( !o1 || !o2 || !o3 || o4 ) print_syntax_error( line,  "Invalid format" );
+				    i->a1.reg = parse_reg(o1 , line);
+				    i->a2.reg = parse_reg(o2 , line);
+				    i->a3.reg = parse_reg(o3 , line);
+			    return 1;
 			case REM:
 			    if ( !o1 || !o2 || !o3 || o4 ) print_syntax_error( line,  "Invalid format" );
 				    i->a1.reg = parse_reg(o1 , line);
@@ -794,9 +802,15 @@ void execute(uint8_t* mem, instr* imem, label_loc* labels, int label_count, bool
       		case MULHU: 
 						rf[i.a1.reg] = (((uint64_t)rf[i.a2.reg] * (uint64_t)rf[i.a3.reg]) >> 32); 
 			break;
+      		case MULHSU: 
+						rf[i.a1.reg] = (((int64_t)rf[i.a2.reg] * (uint64_t)rf[i.a3.reg]) >> 32); 
+			break;
       		case REM: 
 						if(rf[i.a3.reg]==1 || rf[i.a3.reg]==-1){
 							rf[i.a1.reg] = 0;
+						}
+						else if(rf[i.a3.reg]==0){
+							rf[i.a1.reg] = rf[i.a2.reg];
 						}
 						else{
 							rf[i.a1.reg] = ((int32_t)rf[i.a2.reg] % (int32_t)rf[i.a3.reg]); 
