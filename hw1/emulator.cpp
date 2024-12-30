@@ -810,13 +810,23 @@ void execute(uint8_t* mem, instr* imem, label_loc* labels, int label_count, bool
 							rf[i.a1.reg] = 0;
 						}
 						else if(rf[i.a3.reg]==0){
+							printf("Floating point exception (divided by zero)\n");
+							printf("To behave as same as Venus, simply assign rs1 to rd\n");
 							rf[i.a1.reg] = rf[i.a2.reg];
 						}
 						else{
 							rf[i.a1.reg] = ((int32_t)rf[i.a2.reg] % (int32_t)rf[i.a3.reg]); 
 						}
 			break;
-      		case REMU: rf[i.a1.reg] = ((uint32_t)rf[i.a2.reg] % (uint32_t)rf[i.a3.reg]); 
+      		case REMU: 
+						if(rf[i.a3.reg]==0){
+							printf("Floating point exception (divided by zero)\n");
+							printf("To behave as same as Venus, simply assign rs1 to rd\n");
+							rf[i.a1.reg] = rf[i.a2.reg];
+						}
+						else{
+							rf[i.a1.reg] = ((uint32_t)rf[i.a2.reg] % (uint32_t)rf[i.a3.reg]); 
+						}
 			break;
       		//*****************
 

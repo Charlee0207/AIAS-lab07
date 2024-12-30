@@ -1,7 +1,7 @@
 ## RV32 Emulator Testing Assembly Code for REM function
 
 ## 0x00000001
-addi t0, x0, 1
+addi t0, x0, 0
 
 ## 0xFFFFFFFF
 addi t1, x0, -1
